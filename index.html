@@ -154,6 +154,20 @@ input[type=range]{width:100%;accent-color:var(--a1)}
 .vf{width:min(270px,70vw);aspect-ratio:9/16;border-radius:26px;overflow:hidden;background:#000;border:2px solid rgba(255,255,255,.2);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 50px rgba(255,92,138,.2);transform-style:preserve-3d;transition:transform .2s}
 .vf video,.vf iframe{width:100%;height:100%;object-fit:cover;display:block;border:0}
 @media(max-width:700px){.vp{grid-template-columns:1fr;justify-items:center;text-align:center}.vp .tags{justify-content:center}}
+
+/* VIDEO ADS GALLERY */
+.vg{margin:34px auto 0;padding:28px;border-radius:26px;background:var(--card);border:1px solid rgba(255,255,255,.12)}
+.vg-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.vg-head small{color:var(--a2);font-weight:700;letter-spacing:1px}
+.vg-head h3{font-size:22px}.vg-head p{color:var(--mut);font-size:14px;max-width:520px}
+.vg-nav{display:flex;gap:10px}
+.vg-nav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:var(--card);color:var(--tx);font-size:22px;cursor:pointer;transition:.3s}
+.vg-nav button:hover{border-color:var(--a1);color:var(--a2)}
+.vg-row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 16px;scrollbar-width:thin;scrollbar-color:var(--a1) transparent}
+.vg-row::-webkit-scrollbar{height:8px}.vg-row::-webkit-scrollbar-thumb{background:var(--a1);border-radius:99px}
+.vg-item{flex:0 0 auto;width:min(240px,68vw);scroll-snap-align:start;text-align:center}
+.vg-item .vf{width:100%}
+.vg-item .vt{margin-top:12px;font-weight:700;font-size:15px}
 .learn{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .big{font-size:20px;font-weight:800}
 .list{list-style:none;margin-top:12px}
@@ -275,9 +289,12 @@ footer{text-align:center;padding:26px;color:var(--mut);font-size:14px}
   <div class="cv" id="cvbox" style="margin-top:40px"><iframe id="cvf" loading="lazy" allowfullscreen title="Canva projects"></iframe></div>
   <div class="cvb"><a class="btn" id="cvo" target="_blank" rel="noopener" data-en="Open full portfolio on Canva ↗" data-ar="افتح البورتفوليو كامل على Canva ↗">Open full portfolio on Canva ↗</a></div>
 
-  <div class="vp" id="vp">
-    <div class="vf" id="vf"></div>
-    <div><small data-en="VIDEO PROJECT" data-ar="مشروع فيديو">VIDEO PROJECT</small><h3 data-en="Featured Video" data-ar="فيديو مميز">Featured Video</h3><p data-en="Short description of the video: the goal, the audience and the result." data-ar="وصف مختصر للفيديو: الهدف والجمهور والنتيجة.">Short description of the video: the goal, the audience and the result.</p><div class="tags"><span class="tag">Content</span><span class="tag">Video</span><span class="tag">Social Media</span></div></div>
+  <div class="vg" id="vg">
+    <div class="vg-head">
+      <div><small data-en="VIDEO ADS" data-ar="إعلانات فيديو">VIDEO ADS</small><h3 data-en="Ad Videos Portfolio" data-ar="بورتفوليو الفيديوهات الإعلانية">Ad Videos Portfolio</h3><p data-en="Video ads I made for places and brands — scroll sideways to see them all." data-ar="فيديوهات إعلانية عملتها لأماكن وبراندات — اسحب جنب عشان تشوفهم كلهم.">Video ads I made for places and brands — scroll sideways to see them all.</p></div>
+      <div class="vg-nav"><button id="vprev" aria-label="Previous">‹</button><button id="vnext" aria-label="Next">›</button></div>
+    </div>
+    <div class="vg-row" id="vrow"></div>
   </div>
   <div class="pj" id="pj"></div>
 </div></section>
@@ -306,8 +323,6 @@ footer{text-align:center;padding:26px;color:var(--mut);font-size:14px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const PHOTO = './Pic1.jpg';
-const VIDEO = './Video1.mp4';
-const VIDEO_POSTER = './Video1.mp4';
 const PHONE_WA = '201002011294';
 
 const pic = document.getElementById('pic');
@@ -322,38 +337,52 @@ if (PHOTO) {
   pic.style.display = 'none';
 }
 
-(function setupVideo() {
-  const box = document.getElementById('vf');
-  const section = document.getElementById('vp');
+/* =====================================================
+   VIDEO ADS — TO ADD A NEW VIDEO:
+   1) Upload the .mp4 to your GitHub repo (same folder as index.html)
+   2) Add ONE new line to the list below:  { title: 'Name', file: 'FileName.mp4' },
+   ===================================================== */
+const VIDEO_BASE = 'https://raw.githubusercontent.com/MirnaMourid/portfolio/main/';
+const VIDEOS = [
+  { title: 'Burget in Box', file: 'Video1.mp4' },
+  { title: 'Dental clinic',      file: 'Dr.mp4' },
+  // { title: 'New Video Name', file: 'New.mp4' },
+];
 
-  if (!VIDEO) {
-    section.style.display = 'none';
-    return;
-  }
+(function buildVideos() {
+  const row = document.getElementById('vrow');
+  const section = document.getElementById('vg');
+  if (!VIDEOS.length) { section.style.display = 'none'; return; }
 
-  if (/youtube\.com\/embed|youtu\.be|player\.vimeo|drive\.google\.com/.test(VIDEO)) {
-    const frame = document.createElement('iframe');
-    frame.src = VIDEO;
-    frame.allowFullscreen = true;
-    frame.title = 'Featured video';
-    frame.loading = 'lazy';
-    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture';
-    box.appendChild(frame);
-  } else {
+  VIDEOS.forEach(v => {
+    const item = document.createElement('div');
+    item.className = 'vg-item';
+    const frame = document.createElement('div');
+    frame.className = 'vf';
     const video = document.createElement('video');
     video.controls = true;
     video.playsInline = true;
     video.preload = 'metadata';
     video.setAttribute('webkit-playsinline', '');
-    if (VIDEO_POSTER) video.poster = VIDEO_POSTER;
-    video.src = VIDEO;
-    video.addEventListener('error', () => {
-      console.error('Video could not be loaded:', VIDEO, video.error);
-      box.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;color:#b9b3d6;font-size:14px">Video could not be loaded. Check that Video1.mp4 is in the same folder as index.html and uses a browser-supported MP4 format.</div>';
+    video.src = (/^https?:/.test(v.file) ? v.file : VIDEO_BASE + v.file) + '#t=0.1';
+    video.addEventListener('play', () => {
+      row.querySelectorAll('video').forEach(o => { if (o !== video) o.pause(); });
     });
-    box.appendChild(video);
-    video.load();
-  }
+    video.addEventListener('error', () => {
+      frame.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:16px;text-align:center;color:#b9b3d6;font-size:13px">Video could not be loaded: ' + v.file + '</div>';
+    });
+    frame.appendChild(video);
+    const title = document.createElement('div');
+    title.className = 'vt';
+    title.textContent = v.title;
+    item.append(frame, title);
+    row.appendChild(item);
+    tilt(frame, 12);
+  });
+
+  const step = () => Math.min(260, row.clientWidth * .8) + 22;
+  document.getElementById('vprev').onclick = () => row.scrollBy({ left: -step(), behavior: 'smooth' });
+  document.getElementById('vnext').onclick = () => row.scrollBy({ left:  step(), behavior: 'smooth' });
 })();
 
 let L = 'en';
@@ -506,7 +535,6 @@ function tilt(element,maximum) {
   element.addEventListener('mouseleave',() => element.style.transform = '');
 }
 document.querySelectorAll('.card').forEach(card => tilt(card,14));
-tilt($('vf'),16);
 const photo = $('photo');
 tilt(photo,22);
 let angle = 0;
